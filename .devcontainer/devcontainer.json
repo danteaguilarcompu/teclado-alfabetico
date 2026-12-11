@@ -1,0 +1,12 @@
+{
+  "name": "Teclado Alfabético · C#",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "postCreateCommand": "dotnet restore TecladoAlfabetico/TecladoAlfabetico.csproj",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp"
+      ]
+    }
+  }
+}
