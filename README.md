@@ -8,9 +8,10 @@
 
 > **Versión web (recomendada para abrir directamente):** la carpeta
 > `TecladoAlfabeticoWeb/` (Blazor en C#) **arranca sola** al crear el
-> Codespace y se abre en el navegador (puerto 8080): no hace falta terminal ni
-> instalar extensiones. La primera vez espera 1–2 minutos; si el navegador no
-> se abre solo, pestaña **Puertos → 8080 → globo terráqueo**.
+> Codespace y **se abre en una pestaña dentro de Codespaces** (puerto 8080):
+> no hace falta terminal ni instalar extensiones. La primera vez espera
+> 1–2 minutos; si la pestaña no se abre sola, pestaña **Puertos → 8080 →
+> globo terráqueo** (se abre en tu navegador).
 > La versión de **consola** (`TecladoAlfabetico/`) se mantiene tal cual: ver
 > el apartado 1 de abajo (`cd TecladoAlfabetico` y `dotnet run`).
 
