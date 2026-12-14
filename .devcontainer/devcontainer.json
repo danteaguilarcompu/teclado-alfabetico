@@ -9,7 +9,12 @@
       "onAutoForward": "openPreview"
     }
   },
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {
+      "version": "latest"
+    }
+  },
   "postCreateCommand": "dotnet restore TecladoAlfabeticoWeb/TecladoAlfabeticoWeb.csproj",
-  "postStartCommand": "bash -lc \"cd TecladoAlfabeticoWeb && nohup dotnet run --no-restore > /tmp/teclado.log 2>&1 &\"",
+  "postStartCommand": "setsid bash arrancar.sh > /tmp/arranque.log 2>&1 < /dev/null &",
   "waitFor": "postStartAction"
 }
