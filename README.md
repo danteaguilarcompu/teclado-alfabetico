@@ -1,4 +1,20 @@
-# Teclado Alfabético en C# (consola)
+# Teclado Alfabético en C#
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/danteaguilarcompu/teclado-alfabetico)
+
+### ▶ [Abrir directamente en GitHub Codespaces](https://codespaces.new/danteaguilarcompu/teclado-alfabetico)
+
+`https://codespaces.new/danteaguilarcompu/teclado-alfabetico`
+
+> **Versión web (recomendada para abrir directamente):** la carpeta
+> `TecladoAlfabeticoWeb/` (Blazor en C#) **arranca sola** al crear el
+> Codespace y se abre en el navegador (puerto 8080): no hace falta terminal ni
+> instalar extensiones. La primera vez espera 1–2 minutos; si el navegador no
+> se abre solo, pestaña **Puertos → 8080 → globo terráqueo**.
+> La versión de **consola** (`TecladoAlfabetico/`) se mantiene tal cual: ver
+> el apartado 1 de abajo (`cd TecladoAlfabetico` y `dotnet run`).
+
+---
 
 Proyecto de la tarea **«Entrega Tarea Teclado Alfabético»**: un teclado alfanumérico
 con mayúsculas/minúsculas, barra espaciadora, borrado y área de escritura, que además

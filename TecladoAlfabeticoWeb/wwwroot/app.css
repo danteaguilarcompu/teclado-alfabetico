@@ -1,0 +1,233 @@
+/* Tema oscuro / tecnológico (neón) — Teclado Alfabético */
+:root {
+    --fondo: #0f172a;
+    --panel: #1e293b;
+    --panel-cpu: #020617;
+    --tecla: #334155;
+    --cian: #22d3ee;
+    --violeta: #a78bfa;
+    --verde: #22c55e;
+    --texto: #f8fafc;
+    --texto-suave: #94a3b8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+.cabecera { padding: 20px 24px 4px; }
+.cabecera h1 { margin: 0; font-size: clamp(24px, 4vw, 38px); letter-spacing: .5px; }
+.cabecera p { margin: 6px 0 0; color: var(--cian); font-size: clamp(12px, 2vw, 16px); }
+
+.contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+    gap: 20px;
+    padding: 18px 24px 28px;
+    align-items: start;
+}
+
+/* ---------- Panel de escritura ---------- */
+.panel-escritura {
+    background: var(--panel);
+    border-radius: 14px;
+    min-height: 130px;
+    padding: 18px 20px;
+    font-size: clamp(24px, 3.4vw, 36px);
+    line-height: 1.35;
+    word-break: break-word;
+    box-shadow: inset 0 0 0 1px #0b1220;
+}
+.panel-escritura.vacio { color: var(--texto-suave); }
+
+/* ---------- Botones de acción ---------- */
+.acciones {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+}
+.accion {
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 8px;
+    background: var(--panel);
+    color: var(--texto);
+    font: inherit;
+    font-weight: 700;
+    font-size: clamp(12px, 1.6vw, 15px);
+    cursor: pointer;
+    transition: filter .15s, transform .05s;
+}
+.accion:hover { filter: brightness(1.35); }
+.accion:active { transform: translateY(2px); }
+.accion-on { background: var(--violeta); color: #020617; }
+.accion-cian { background: var(--cian); color: #020617; }
+
+/* ---------- Teclas ---------- */
+.fila {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.fila-numeros { grid-template-columns: repeat(10, 1fr); margin-bottom: 14px; }
+.fila-centrada { grid-template-columns: repeat(7, 1fr); width: 72%; margin-left: auto; margin-right: auto; }
+
+.tecla {
+    border: 0;
+    border-radius: 14px;
+    height: clamp(48px, 8vh, 64px);
+    background: var(--tecla);
+    color: var(--texto);
+    font: inherit;
+    font-size: clamp(18px, 2.6vw, 24px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .12s, transform .05s, box-shadow .12s;
+}
+.tecla:hover { background: #0891b2; box-shadow: 0 0 14px rgba(34, 211, 238, .55); }
+.tecla:active { background: var(--cian); color: #020617; transform: translateY(3px); }
+.tecla-num { background: var(--panel); height: clamp(42px, 7vh, 54px); font-size: clamp(15px, 2vw, 19px); }
+
+.fila-inferior { display: grid; grid-template-columns: 120px 1fr 160px; gap: 10px; }
+.tecla-borrar { background: #be185d; height: clamp(56px, 9vh, 70px); }
+.tecla-borrar:hover { background: #db2777; box-shadow: 0 0 14px rgba(219, 39, 119, .55); }
+.tecla-espacio { background: #4c1d95; height: clamp(56px, 9vh, 70px); letter-spacing: 3px; }
+.tecla-espacio:hover { background: #6d28d9; box-shadow: 0 0 14px rgba(124, 58, 237, .6); }
+.tecla-leer { background: var(--violeta); color: #020617; height: clamp(56px, 9vh, 70px); font-size: clamp(16px, 2.2vw, 21px); }
+.tecla-leer:hover { background: #c4b5fd; box-shadow: 0 0 14px rgba(167, 139, 250, .7); }
+
+.truco { color: var(--texto-suave); font-style: italic; margin-top: 16px; font-size: 14px; }
+
+/* ---------- Monitor de la CPU ---------- */
+.monitor-cpu {
+    background: var(--panel-cpu);
+    border: 1px solid #164e63;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 0 24px rgba(34, 211, 238, .12);
+}
+.monitor-cpu h2 { margin: 0; color: var(--cian); font-size: clamp(19px, 2.6vw, 25px); }
+.monitor-cpu .subtitulo { color: var(--texto-suave); margin: 6px 0 16px; }
+
+.pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.paso {
+    background: var(--panel);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    min-height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--texto-suave);
+    padding: 6px 4px;
+    transition: background .15s, color .15s;
+}
+.paso-num { font-size: 14px; }
+.paso-activo { background: var(--cian); color: #020617; border-color: var(--cian); }
+.paso-ok { background: #155e75; color: var(--texto); }
+.paso-final { background: var(--verde); color: #020617; border-color: var(--verde); }
+
+.estado-cpu { color: var(--verde); font-style: italic; min-height: 20px; margin: 12px 0; font-size: 14px; }
+
+.ultima-tecla {
+    background: var(--panel);
+    border-radius: 12px;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 700;
+}
+
+.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.dato-titulo { display: block; font-size: 11px; font-weight: 700; color: var(--texto-suave); letter-spacing: .4px; }
+.dato-valor {
+    display: block;
+    margin-top: 5px;
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--cian);
+}
+
+.bloque-titulo { font-size: 12px; font-weight: 700; color: var(--texto-suave); margin: 20px 0 8px; letter-spacing: .4px; }
+
+.leds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
+.led {
+    background: var(--panel);
+    border: 1px solid #334155;
+    border-radius: 9px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--texto-suave);
+    transition: background .12s;
+}
+.led-on { background: var(--verde); color: #020617; border-color: var(--verde); box-shadow: 0 0 10px rgba(34, 197, 94, .6); }
+
+.binario-grande {
+    text-align: center;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 700;
+    color: var(--verde);
+    margin-top: 12px;
+    letter-spacing: 2px;
+}
+
+.flujo {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 66px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    color: var(--cian);
+    word-break: break-all;
+    line-height: 1.5;
+}
+
+.estadisticas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 18px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px;
+    color: var(--violeta);
+}
+
+/* ---------- Responsive: en pantallas pequeñas se apilan ---------- */
+@media (max-width: 920px) {
+    .contenido { grid-template-columns: 1fr; }
+    .fila-centrada { width: 100%; }
+    .fila-inferior { grid-template-columns: 84px 1fr 118px; }
+}
+
+/* Utilidades que espera Blazor */
+#blazor-error-ui {
+    background: #b32121; color: white; padding: .8rem 1.2rem; display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+}
+#blazor-error-ui a { color: white; }

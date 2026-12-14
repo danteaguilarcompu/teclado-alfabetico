@@ -1,12 +1,15 @@
 {
-  "name": "Teclado Alfabético · C#",
-  "image": "mcr.microsoft.com/devcontainers/dotnet:1-8.0",
-  "postCreateCommand": "dotnet restore TecladoAlfabetico/TecladoAlfabetico.csproj",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-dotnettools.csharp"
-      ]
+  "name": "Teclado Alfabético C#",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:1-8.0-bookworm",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "⌨️ Teclado web",
+      "description": "Aplicación del teclado alfabético (Blazor)",
+      "onAutoForward": "openBrowser"
     }
-  }
+  },
+  "postCreateCommand": "dotnet restore TecladoAlfabeticoWeb/TecladoAlfabeticoWeb.csproj",
+  "postStartCommand": "bash -lc \"cd TecladoAlfabeticoWeb && nohup dotnet run --no-restore > /tmp/teclado.log 2>&1 &\"",
+  "waitFor": "postStartAction"
 }

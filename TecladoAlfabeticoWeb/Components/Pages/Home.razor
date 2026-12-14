@@ -1,0 +1,282 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject IJSRuntime JS
+
+<PageTitle>Teclado Alfabético — Monitor de la CPU</PageTitle>
+
+<header class="cabecera">
+    <h1>⌨ TECLADO ALFABÉTICO</h1>
+    <p>Mayúsculas / Minúsculas &nbsp;•&nbsp; Código ASCII → Binario → CPU en tiempo real ⚡</p>
+</header>
+
+<main class="contenido">
+    <!-- ======================= ZONA DEL TECLADO ======================= -->
+    <section class="zona-teclado" aria-label="Teclado alfabético">
+        <div class="panel-escritura @(_texto.Length == 0 ? "vacio" : "")">
+            @(_texto.Length == 0 ? "Escribe algo con el teclado…" : _texto)
+        </div>
+
+        <div class="acciones">
+            <button class="accion @(_mayusculas ? "accion-on" : "")" @onclick="AlternarMayusculas">
+                @(_mayusculas ? "MAYÚSCULAS: ON 🔒" : "MAYÚSCULAS: OFF")
+            </button>
+            <button class="accion" @onclick="() => BorrarUltimo()">⌫ BORRAR</button>
+            <button class="accion" @onclick="BorrarTodo">🗑 BORRAR TODO</button>
+            <button class="accion accion-cian" @onclick="CopiarTexto">📋 COPIAR</button>
+        </div>
+
+        <!-- Fila de números -->
+        <div class="fila fila-numeros">
+            @foreach (char digito in "1234567890")
+            {
+                <button class="tecla tecla-num" @onclick="() => Insertar(digito)">@digito</button>
+            }
+        </div>
+
+        <!-- Fila QWERTYUIOP -->
+        <div class="fila">
+            @foreach (char letra in "QWERTYUIOP".ToLowerInvariant())
+            {
+                <button class="tecla" @onclick="() => Insertar(_mayusculas ? char.ToUpper(letra) : letra)">@LetraVisible(letra)</button>
+            }
+        </div>
+
+        <!-- Fila ASDFGHJKLÑ -->
+        <div class="fila">
+            @foreach (char letra in "ASDFGHJKLÑ".ToLowerInvariant())
+            {
+                <button class="tecla" @onclick="() => Insertar(_mayusculas ? char.ToUpper(letra) : letra)">@LetraVisible(letra)</button>
+            }
+        </div>
+
+        <!-- Fila ZXCVBNM (centrada) -->
+        <div class="fila fila-centrada">
+            @foreach (char letra in "ZXCVBNM".ToLowerInvariant())
+            {
+                <button class="tecla" @onclick="() => Insertar(_mayusculas ? char.ToUpper(letra) : letra)">@LetraVisible(letra)</button>
+            }
+        </div>
+
+        <div class="fila-inferior">
+            <button class="tecla tecla-borrar" @onclick="() => BorrarUltimo()">⌫</button>
+            <button class="tecla tecla-espacio" @onclick="() => Insertar(' ')">␣ ESPACIO ␣</button>
+            <button class="tecla tecla-leer" @onclick="LeerTexto">🔊 LEER</button>
+        </div>
+
+        <p class="truco">💡 Truco: también funciona con tu teclado físico — pulsa CAPS LOCK y observa la CPU →</p>
+    </section>
+
+    <!-- ======================= MONITOR DE LA CPU (extra tecnológico) ======================= -->
+    <aside class="monitor-cpu" aria-label="Monitor de la CPU">
+        <h2>🧠 MONITOR DE LA CPU</h2>
+        <p class="subtitulo">Así entiende el ordenador cada tecla:</p>
+
+        <div class="pipeline">
+            @for (int i = 0; i < 4; i++)
+            {
+                <div class="paso @(ClasePaso(i))">
+                    <span class="paso-num">@(i + 1)</span>
+                    <span>@NombresPaso[i]</span>
+                </div>
+            }
+        </div>
+
+        <p class="estado-cpu">@_mensajeEstado</p>
+
+        <div class="ultima-tecla">
+            @(_ultimaTecla.HasValue ? (_ultimaTecla.Value == ' ' ? "␣ ESPACIO" : _ultimaTecla.Value.ToString()) : "—")
+        </div>
+
+        <div class="datos">
+            <div class="dato">
+                <span class="dato-titulo">CÓDIGO ASCII (decimal)</span>
+                <span class="dato-valor">@(_codigoActual.HasValue ? _codigoActual.Value.ToString() : "—")</span>
+            </div>
+            <div class="dato">
+                <span class="dato-titulo">HEXADECIMAL</span>
+                <span class="dato-valor">@(_codigoActual.HasValue ? $"0x{_codigoActual.Value:X2}" : "—")</span>
+            </div>
+        </div>
+
+        <p class="bloque-titulo">BITS DEL CARÁCTER (bit 7 → bit 0)</p>
+        <div class="leds">
+            @for (int bitPos = 7; bitPos >= 0; bitPos--)
+            {
+                int bit = _codigoActual.HasValue ? ((_codigoActual.Value >> bitPos) & 1) : 0;
+                <div class="led @(bit == 1 ? "led-on" : "")">@bit</div>
+            }
+        </div>
+        <div class="binario-grande">@(_codigoActual.HasValue ? BinarioAgrupado(_codigoActual.Value) : "0000 0000")</div>
+
+        <p class="bloque-titulo">FLUJO BINARIO DE TU TEXTO (lo que recibe la CPU):</p>
+        <div class="flujo">@FlujoBinario</div>
+
+        <div class="estadisticas">
+            <span>Pulsaciones: <strong>@_pulsaciones</strong></span>
+            <span>Caracteres: <strong>@_texto.Length</strong></span>
+            <span>Palabras: <strong>@Palabras</strong></span>
+            <span>Velocidad: <strong>@Ppm ppm</strong></span>
+        </div>
+    </aside>
+</main>
+
+@code {
+    // ---------- Estado ----------
+    private string _texto = "";
+    private bool _mayusculas;
+    private int _pulsaciones;
+    private int _operacionActual;                 // token para cancelar animaciones viejas
+    private int _pasoActivo = -1;                 // -1 = ningún paso iluminado
+    private char? _ultimaTecla;
+    private string _mensajeEstado = "● Esperando pulsación…";
+    private readonly List<DateTime> _pulsacionesRecientes = new();
+    private DotNetObjectReference<Home>? _refTeclado;
+
+    private static readonly string[] NombresPaso = { "TECLA", "ASCII", "BINARIO", "CPU → PANTALLA" };
+
+    // ---------- Propiedades calculadas ----------
+    private byte? _codigoActual => _ultimaTecla.HasValue ? ObtenerByte(_ultimaTecla.Value) : null;
+
+    private int Palabras => string.IsNullOrWhiteSpace(_texto)
+        ? 0
+        : _texto.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+
+    private int Ppm => _pulsacionesRecientes.Count(t => (DateTime.Now - t).TotalSeconds <= 60);
+
+    private string FlujoBinario => _texto.Length == 0
+        ? "(escribe algo y aquí aparecerá su código binario)"
+        : string.Join(" ", _texto.Select(c => Convert.ToString(ObtenerByte(c), 2).PadLeft(8, '0')));
+
+    private char LetraVisible(char baseMinuscula) =>
+        _mayusculas ? char.ToUpper(baseMinuscula) : baseMinuscula;
+
+    private string ClasePaso(int i)
+    {
+        if (_pasoActivo < 0 || i > _pasoActivo) return "";
+        if (i < _pasoActivo) return "paso-ok";
+        return i == 3 ? "paso-final" : "paso-activo";
+    }
+
+    // ---------- Acciones del teclado ----------
+    private async Task Insertar(char c)
+    {
+        _texto += c;
+        RegistrarPulsacion();
+        await MostrarEnCpu(c, esBorrado: false);
+    }
+
+    private async Task BorrarUltimo()
+    {
+        if (_texto.Length == 0) return;
+        char borrado = _texto[^1];
+        _texto = _texto[..^1];
+        RegistrarPulsacion();
+        await MostrarEnCpu(borrado, esBorrado: true);
+    }
+
+    private void BorrarTodo()
+    {
+        _texto = "";
+        _operacionActual++;
+        _ultimaTecla = null;
+        _pasoActivo = -1;
+        _mensajeEstado = "● Texto borrado. Esperando pulsación…";
+    }
+
+    private void AlternarMayusculas() => _mayusculas = !_mayusculas;
+
+    private async Task CopiarTexto()
+    {
+        if (_texto.Length == 0) { _mensajeEstado = "⚠ Escribe algo primero para copiarlo."; return; }
+        try
+        {
+            await JS.InvokeVoidAsync("copiarTexto", _texto);
+            _mensajeEstado = "✓ Texto copiado al portapapeles.";
+        }
+        catch { _mensajeEstado = "⚠ No se pudo copiar en este navegador."; }
+    }
+
+    private async Task LeerTexto()
+    {
+        if (string.IsNullOrWhiteSpace(_texto)) { _mensajeEstado = "⚠ Escribe algo primero para escucharlo."; return; }
+        try
+        {
+            await JS.InvokeVoidAsync("leerTexto", _texto);
+            _mensajeEstado = "🔊 Leyendo tu texto en voz alta…";
+        }
+        catch { _mensajeEstado = "⚠ La voz no está disponible en este navegador."; }
+    }
+
+    // ---------- Monitor de la CPU: de la tecla al binario ----------
+    private async Task MostrarEnCpu(char c, bool esBorrado)
+    {
+        int miOperacion = ++_operacionActual;
+        _ultimaTecla = c;
+
+        byte codigo = ObtenerByte(c);
+        string binario = BinarioAgrupado(codigo);
+        string[] mensajes =
+        {
+            "⚡ 1/4 La tecla genera una señal eléctrica…",
+            $"⚡ 2/4 La CPU recibe el código ASCII {codigo}…",
+            $"⚡ 3/4 {codigo} en binario = {binario}…",
+            esBorrado ? "⚡ 4/4 La CPU borra el último carácter." : "✓ 4/4 ¡La CPU dibuja el carácter en pantalla!"
+        };
+
+        for (int i = 0; i < 4; i++)
+        {
+            if (miOperacion != _operacionActual) return; // llegó otra pulsación
+            _pasoActivo = i;
+            _mensajeEstado = mensajes[i];
+            StateHasChanged();
+            await Task.Delay(170);
+        }
+        if (miOperacion == _operacionActual)
+            _mensajeEstado = "● Listo. Esperando pulsación…";
+    }
+
+    /// <summary>Byte ASCII/Latin-1 del carácter (p. ej. 'A' = 65, ' ' = 32, 'Ñ' = 209).</summary>
+    private static byte ObtenerByte(char c) =>
+        c <= 255 ? (byte)c : System.Text.Encoding.UTF8.GetBytes(c.ToString())[0];
+
+    private static string BinarioAgrupado(byte codigo)
+    {
+        string binario = Convert.ToString(codigo, 2).PadLeft(8, '0');
+        return $"{binario[..4]} {binario[4..]}";
+    }
+
+    private void RegistrarPulsacion()
+    {
+        _pulsaciones++;
+        var ahora = DateTime.Now;
+        _pulsacionesRecientes.Add(ahora);
+        _pulsacionesRecientes.RemoveAll(t => (ahora - t).TotalSeconds > 60);
+    }
+
+    // ---------- Teclado físico (JS -> C#) ----------
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _refTeclado = DotNetObjectReference.Create(this);
+            try { await JS.InvokeVoidAsync("tecladoFisico.iniciar", _refTeclado); }
+            catch { /* el teclado virtual sigue funcionando sin JS */ }
+        }
+    }
+
+    [JSInvokable]
+    public async Task ProcesarTeclaFisica(string key)
+    {
+        if (key == "Backspace") await BorrarUltimo();
+        else if (key == "CapsLock") AlternarMayusculas();
+        else if (key.Length == 1)
+        {
+            char c = key[0];
+            if (char.IsLetter(c) || char.IsDigit(c) || c == ' ') await Insertar(c);
+        }
+        StateHasChanged();
+    }
+
+    public void Dispose() => _refTeclado?.Dispose();
+}
